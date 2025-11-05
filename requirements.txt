@@ -1,0 +1,4 @@
+# Python dependencies for Sanity Content Modeller
+
+# YAML parsing for model definitions
+PyYAML>=6.0

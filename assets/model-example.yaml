@@ -1,0 +1,347 @@
+# Example Content Model Definition
+# This file demonstrates the YAML structure for defining content models
+# that can be converted to Sanity schemas using generate_sanity_schema.py
+
+# Single Content Type Example
+contentType:
+  name: blogPost
+  title: Blog Post
+  type: document
+  description: A blog article with rich content, author attribution, and categorization
+
+  fields:
+    # ========================================
+    # Basic Fields
+    # ========================================
+
+    - name: title
+      title: Title
+      type: string
+      description: The main title of the blog post
+      required: true
+      maxLength: 200
+
+    - name: slug
+      title: Slug
+      type: slug
+      source: title
+      required: true
+      description: URL-friendly identifier generated from title
+
+    - name: excerpt
+      title: Excerpt
+      type: text
+      description: Short summary for previews and SEO
+      maxLength: 160
+
+    # ========================================
+    # Rich Content
+    # ========================================
+
+    - name: content
+      title: Content
+      type: portableText
+      description: The main article content with rich formatting
+      required: true
+
+    # ========================================
+    # Media
+    # ========================================
+
+    - name: featuredImage
+      title: Featured Image
+      type: image
+      description: Main image for the blog post
+      includeAlt: true
+      includeCaption: true
+
+    # ========================================
+    # Relationships
+    # ========================================
+
+    - name: author
+      title: Author
+      type: reference
+      to: person
+      description: The primary author of this post
+      required: true
+
+    - name: categories
+      title: Categories
+      type: array
+      of: reference
+      to:
+        - category
+      description: Blog post categories
+      max: 3
+
+    - name: tags
+      title: Tags
+      type: array
+      of: string
+      description: Keywords and tags for this post
+      max: 10
+      unique: true
+
+    - name: relatedPosts
+      title: Related Posts
+      type: array
+      of: reference
+      to:
+        - blogPost
+      description: Other related blog posts
+      max: 3
+
+    # ========================================
+    # Metadata
+    # ========================================
+
+    - name: publishedAt
+      title: Published At
+      type: datetime
+      description: When this post should be published
+
+    - name: status
+      title: Status
+      type: string
+      description: Publishing status
+      options:
+        - draft
+        - review
+        - published
+        - archived
+
+    - name: featured
+      title: Featured
+      type: boolean
+      description: Mark this post as featured
+
+  # ========================================
+  # Preview Configuration
+  # ========================================
+
+  preview:
+    select:
+      title: title
+      subtitle: author.name
+      media: featuredImage
+
+---
+
+# Multiple Content Types Example
+# You can define multiple related types in one file
+
+contentTypes:
+  # Blog Post
+  - name: blogPost
+    title: Blog Post
+    type: document
+    fields:
+      - name: title
+        type: string
+        required: true
+
+      - name: slug
+        type: slug
+        source: title
+        required: true
+
+      - name: author
+        type: reference
+        to: person
+        required: true
+
+      - name: content
+        type: portableText
+
+  # Person (Author)
+  - name: person
+    title: Person
+    type: document
+    description: An author or team member
+    fields:
+      - name: name
+        title: Name
+        type: string
+        required: true
+        description: Full name of the person
+
+      - name: slug
+        type: slug
+        source: name
+        required: true
+
+      - name: image
+        title: Image
+        type: image
+        description: Profile picture
+        includeAlt: true
+
+      - name: bio
+        title: Biography
+        type: array
+        of: block
+        description: Short bio in rich text
+
+      - name: email
+        title: Email
+        type: string
+        description: Contact email
+
+      - name: socialLinks
+        title: Social Links
+        type: array
+        of: object
+        description: Social media profiles
+        fields:
+          - name: platform
+            type: string
+            options:
+              - twitter
+              - linkedin
+              - github
+          - name: url
+            type: url
+
+    preview:
+      select:
+        title: name
+        media: image
+
+  # Category
+  - name: category
+    title: Category
+    type: document
+    description: A blog post category
+    fields:
+      - name: title
+        title: Title
+        type: string
+        required: true
+
+      - name: slug
+        type: slug
+        source: title
+        required: true
+
+      - name: description
+        title: Description
+        type: text
+
+      - name: color
+        title: Color
+        type: string
+        description: Theme color for this category
+        options:
+          - blue
+          - green
+          - purple
+          - red
+          - orange
+
+    preview:
+      select:
+        title: title
+        subtitle: description
+
+---
+
+# Advanced Example with Complex Relationships
+
+contentType:
+  name: productPage
+  title: Product Page
+  type: document
+
+  fields:
+    # Basic Info
+    - name: title
+      type: string
+      required: true
+      maxLength: 100
+
+    - name: slug
+      type: slug
+      source: title
+      required: true
+
+    # Product Details
+    - name: description
+      title: Description
+      type: portableText
+      required: true
+
+    - name: price
+      title: Price
+      type: number
+      required: true
+      min: 0
+
+    - name: compareAtPrice
+      title: Compare at Price
+      type: number
+      min: 0
+      description: Original price (for showing discounts)
+
+    - name: inStock
+      title: In Stock
+      type: boolean
+
+    # Media
+    - name: images
+      title: Images
+      type: array
+      of: image
+      description: Product images
+      max: 10
+      includeAlt: true
+
+    # Relationships
+    - name: category
+      title: Category
+      type: reference
+      to: productCategory
+      required: true
+
+    - name: relatedProducts
+      title: Related Products
+      type: array
+      of: reference
+      to:
+        - productPage
+      max: 4
+
+    # Variants
+    - name: variants
+      title: Variants
+      type: array
+      of: object
+      description: Product variants (size, color, etc.)
+      fields:
+        - name: name
+          type: string
+          required: true
+        - name: sku
+          type: string
+          required: true
+        - name: price
+          type: number
+        - name: inStock
+          type: boolean
+
+    # SEO
+    - name: seoTitle
+      title: SEO Title
+      type: string
+      maxLength: 60
+
+    - name: seoDescription
+      title: SEO Description
+      type: text
+      maxLength: 160
+
+  preview:
+    select:
+      title: title
+      subtitle: category.title
+      media: images[0]
